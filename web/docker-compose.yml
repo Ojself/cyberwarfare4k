@@ -1,0 +1,9 @@
+services:
+  db:
+    image: postgres:17
+    ports:
+      - "54329:5432"
+    environment:
+      POSTGRES_USER: chw4k
+      POSTGRES_PASSWORD: chw4k
+      POSTGRES_DB: chw4k
