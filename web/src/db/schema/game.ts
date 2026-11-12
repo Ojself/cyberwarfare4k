@@ -15,13 +15,15 @@ import {
 import { user } from "./auth";
 
 export type StatKey =
-  | "cpu"
-  | "antivirus"
-  | "encryption"
-  | "technical"
-  | "socialEngineering"
-  | "forensics"
-  | "cryptography";
+  | "Firewall"
+  | "CPU"
+  | "AntiVirus"
+  | "Encryption"
+  | "Technical"
+  | "Forensics"
+  | "Social Engineering"
+  | "Cryptography"
+  | "exp";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const ts = (name: string) => timestamp(name, { withTimezone: true });
@@ -116,7 +118,7 @@ export const character = pgTable(
     statResetPrice: integer("stat_reset_price").notNull().default(0),
 
     statHistory: jsonb("stat_history")
-      .$type<Record<StatKey, number>>()
+      .$type<Partial<Record<StatKey, number>>>()
       .notNull()
       .default(sql`'{}'::jsonb`),
 

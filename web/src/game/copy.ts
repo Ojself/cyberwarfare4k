@@ -36,4 +36,13 @@ export const copy = {
   youDefrauded: (n: string, stolen: number) => `You defrauded ${n} of ₿${stolen}`,
   fraudEmpty: (n: string) => `You tried to defraud ${n} but came up empty`,
   fraudEmptyVictim: (by: string) => `${by} tried to defraud you and failed`,
+  travelled: (city: string) => `You changed your VPN to ${city}`,
+  alreadyInCity: (city: string) => `You are already in ${city}`,
+  noSuchCity: "No such city",
+  statUpgraded: (stat: string) => `${stat} upgraded`,
+  statCapped: (stat: string) => `You can't upgrade ${stat} any further`,
+  weaponEquipped: (w: string) => `You equipped ${w}`,
+  weaponAlready: (w: string) => `You already have ${w} equipped`,
+  statsReset: "Your statpoints have been reset!",
+  bodyguardHired: "You successfully hired a bodyguard..",
 };
