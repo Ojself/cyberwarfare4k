@@ -59,15 +59,34 @@ describe("resolveAttack", () => {
     expect(lo.damage).toBe(1);
   });
 
-  it("victimDies when damage >= firewall", () => {
+  it("victimDies when damage >= firewall (damage is 6 here)", () => {
     const rng = () => 0;
-    const d = resolveAttack(att("CPU"), def("CPU", { firewall: 5 }), rng).damage;
-    expect(resolveAttack(att("CPU"), def("CPU", { firewall: d }), rng)).toMatchObject({ victimDies: true });
-    const alive = resolveAttack(att("CPU"), def("CPU", { firewall: d + 1 }), rng);
+    expect(resolveAttack(att("CPU"), def("CPU", { firewall: 6 }), rng)).toMatchObject({ victimDies: true, damage: 6 });
+    const alive = resolveAttack(att("CPU"), def("CPU", { firewall: 7 }), rng);
     expect(alive.victimDies).toBe(false);
     expect(alive.killExp).toBe(0);
-    const dead = resolveAttack(att("CPU"), def("CPU", { firewall: 1 }), () => 0);
-    expect(dead.killExp).toBeGreaterThan(0);
+  });
+
+  it("exact damage and killExp: CPU vs CPU, skill 60, ranks 0", () => {
+    // power 6.3, max 7.8, damage round(6.63)=7, killExp round(0.85*6.3*5000)=26775 (skill 50 would be a .5 tie)
+    const a = { rank: 0, weapon: "CPU" as const, hackSkills: { cpu: 60, antivirus: 0, encryption: 0 } };
+    const r = resolveAttack(a, def("CPU", { firewall: 1 }), () => 0);
+    expect(r).toMatchObject({ damage: 7, victimDies: true, killExp: 26775 });
+  });
+
+  it("target rank adds to killExp and underdog dealtMult scales damage", () => {
+    // gap -1: dealtMult 0.85, damage round(5.7375)*0.85=5.1 -> 5; killExp round(0.85*(5.25+1)*5000)=26563
+    const r = resolveAttack(att("CPU"), def("CPU", { rank: 1, firewall: 1 }), () => 0);
+    expect(r).toMatchObject({ damage: 5, killExp: 26563 });
+  });
+
+  it.each([
+    ["CPU", "AntiVirus", 7],
+    ["CPU", "CPU", 6],
+    ["AntiVirus", "CPU", 5],
+  ] as const)("damage multiplier row: %s vs %s deals %d", (a, d, dmg) => {
+    // mult 1.3/1.05/0.9 -> max 8/6.75/6 -> round(0.85*max) = 7/6/5
+    expect(resolveAttack(att(a), def(d), () => 0).damage).toBe(dmg);
   });
 
   it("property: seeded runs never produce NaN or negative damage", () => {
