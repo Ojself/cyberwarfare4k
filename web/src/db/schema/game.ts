@@ -12,6 +12,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { user } from "./auth";
 
 export type StatKey =
   | "cpu"
@@ -63,8 +64,9 @@ export const character = pgTable(
   "character",
   {
     id: id(),
-    // FK to the Better Auth user is added in Task 5.
-    userId: text("user_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     seasonId: uuid("season_id")
       .notNull()
       .references(() => season.id),

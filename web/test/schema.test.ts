@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
 import { seed } from "@/db/seed";
-import { character, city, crime, season } from "@/db/schema";
+import { character, city, crime, season, user } from "@/db/schema";
 import { resetDb } from "./setup-db";
 
 async function uniqueViolation(p: Promise<unknown>) {
@@ -24,6 +24,10 @@ async function mkSeason(name: string, status: "active" | "ended" = "ended") {
 
 async function mkChar(userId: string, seasonId: string, name: string, status: "alive" | "dead" = "alive") {
   const [c] = await db.select().from(city).limit(1);
+  await db
+    .insert(user)
+    .values({ id: userId, name: userId, email: `${userId}@example.com` })
+    .onConflictDoNothing();
   return db.insert(character).values({ userId, seasonId, name, cityId: c.id, status });
 }
 

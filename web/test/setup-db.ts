@@ -6,6 +6,7 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 
 config({ path: path.resolve(import.meta.dirname, "../.env"), quiet: true });
+process.env.BETTER_AUTH_SECRET ||= "test-only-secret-not-for-production-use-0123456789";
 
 const testUrl = process.env.TEST_DATABASE_URL!;
 const adminUrl = process.env.DATABASE_URL!;
