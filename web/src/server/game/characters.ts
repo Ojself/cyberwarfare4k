@@ -32,7 +32,7 @@ export async function createCharacter(
   now: Date,
 ): Promise<Character> {
   const season = await getActiveSeason(db);
-  if (!season) throw new GameError(copy.seasonOver);
+  if (!season || now >= season.endsAt) throw new GameError(copy.seasonOver);
   const v = validateName(input.name);
   if (!v.ok) throw new GameError(v.message);
 

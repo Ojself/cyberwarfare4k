@@ -3,17 +3,14 @@ import { Suspense } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { type Column, Table } from "@/components/ui/Table";
 import { db } from "@/db/client";
-import { getMyCharacter } from "@/server/game/characters";
 import { ladder } from "@/server/game/queries";
-import { getActiveSeason } from "@/server/game/seasons";
-import { requireUser } from "@/server/session";
+import { requirePlayer } from "@/server/session";
 
 type Row = Awaited<ReturnType<typeof ladder>>[number] & { pos: number };
 
 async function Ladder() {
-  const { userId } = await requireUser();
-  const season = (await getActiveSeason(db))!;
-  const [me, rows] = await Promise.all([getMyCharacter(db, userId, new Date()), ladder(db, season.id)]);
+  const { me, season } = await requirePlayer();
+  const rows = await ladder(db, season.id);
   const ranked: Row[] = rows.map((r, i) => ({ ...r, pos: i + 1 }));
 
   const columns: Column<Row>[] = [
@@ -24,7 +21,7 @@ async function Ladder() {
       cell: (r) => (
         <Link href={`/game/hacker/${encodeURIComponent(r.name)}`} className="who">
           {r.name}
-          {r.name === me?.name && <span className="dim"> (you)</span>}
+          {r.name === me.name && <span className="dim"> (you)</span>}
         </Link>
       ),
     },

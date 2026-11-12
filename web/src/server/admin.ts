@@ -4,6 +4,7 @@ import { db as defaultDb, type Db } from "@/db/client";
 import { season } from "@/db/schema";
 import { auth } from "./auth";
 import { GameError } from "./errors";
+import { emit } from "./events";
 import { getActiveSeason } from "./game/seasons";
 import { requireAdmin } from "./session";
 
@@ -31,13 +32,13 @@ export async function startSeason(
 
 export async function endSeason(hdrs?: Headers) {
   await requireAdmin(hdrs);
-  const [s] = await defaultDb
-    .update(season)
-    .set({ status: "ended" })
-    .where(eq(season.status, "active"))
-    .returning();
-  if (!s) throw new GameError("No season is running");
-  return s;
+  return defaultDb.transaction(async (tx) => {
+    const [s] = await tx.update(season).set({ status: "ended" }).where(eq(season.status, "active")).returning();
+    if (!s) throw new GameError("No season is running");
+    // open streams are bound to this season's id, so they still receive it
+    await emit(tx, { seasonId: s.id, characterId: null, type: "season", payload: { status: "ended" } });
+    return s;
+  });
 }
 
 export async function banUser(userId: string, reason: string, hdrs?: Headers) {
@@ -73,7 +74,7 @@ export async function altFlags(db: Db, hdrs?: Headers): Promise<AltGroup[]> {
     from signup_fingerprint f
     join "user" u on u.id = f.user_id
     where f.ip in (
-      select ip from signup_fingerprint group by ip having count(distinct user_id) >= 2
+      select ip from signup_fingerprint where ip <> '' group by ip having count(distinct user_id) >= 2
     )
     group by f.ip, u.id, u.email, u.created_at
     order by f.ip, u.created_at

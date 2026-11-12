@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 import { EventFeed } from "@/components/shell/EventFeed";
 import { Nav } from "@/components/shell/Nav";
@@ -6,11 +5,8 @@ import { StatusBar } from "@/components/shell/StatusBar";
 import { db } from "@/db/client";
 import { nextBatteryAt } from "@/game/battery";
 import { config } from "@/game/config";
-import { GameError } from "@/server/errors";
-import { getMyCharacter } from "@/server/game/characters";
-import { getActiveSeason } from "@/server/game/seasons";
 import { unreadCounts } from "@/server/game/social";
-import { requireUser } from "@/server/session";
+import { requirePlayer } from "@/server/session";
 import styles from "./layout.module.css";
 
 export default function GameLayout({ children }: { children: ReactNode }) {
@@ -30,21 +26,9 @@ function Boot() {
   );
 }
 
-async function currentUserId() {
-  try {
-    return (await requireUser()).userId;
-  } catch (e) {
-    if (e instanceof GameError) return null;
-    throw e;
-  }
-}
-
 async function Shell({ children }: { children: ReactNode }) {
-  const userId = await currentUserId();
-  if (!userId) redirect("/");
+  const { me, season } = await requirePlayer();
   const now = new Date();
-  const [me, season] = await Promise.all([getMyCharacter(db, userId, now), getActiveSeason(db)]);
-  if (!me || me.status !== "alive" || !season) redirect("/create");
   const unread = await unreadCounts(db, me.id);
 
   return (

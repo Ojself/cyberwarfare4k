@@ -3,10 +3,9 @@ import { statPointAction, weaponAction } from "@/app/(game)/actions/profile";
 import { PlayAction } from "@/components/game/PlayAction";
 import { Panel } from "@/components/ui/Panel";
 import { type Column, Table } from "@/components/ui/Table";
-import { db } from "@/db/client";
 import { config } from "@/game/config";
-import { type CharacterView, getMyCharacter } from "@/server/game/characters";
-import { requireUser } from "@/server/session";
+import type { CharacterView } from "@/server/game/characters";
+import { requirePlayer } from "@/server/session";
 import styles from "../screens.module.css";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -31,8 +30,7 @@ function rowsOf(me: CharacterView): Row[] {
 const WEAPONS = ["CPU", "AntiVirus", "Encryption"] as const;
 
 async function Me() {
-  const { userId } = await requireUser();
-  const me = (await getMyCharacter(db, userId, new Date()))!;
+  const { me } = await requirePlayer();
   const noPoints = me.statPoints < 1;
 
   const columns: Column<Row>[] = [

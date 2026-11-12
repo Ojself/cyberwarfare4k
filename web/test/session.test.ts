@@ -4,10 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/server/email", () => ({ sendVerificationEmail: vi.fn() }));
 
 import { db } from "@/db/client";
-import { signupFingerprint, user } from "@/db/schema";
+import { character, season, signupFingerprint, user } from "@/db/schema";
 import { auth } from "@/server/auth";
 import { sendVerificationEmail } from "@/server/email";
-import { GameError, requireAdmin, requireUser } from "@/server/session";
+import { createCharacter } from "@/server/game/characters";
+import { GameError, requireAdmin, requirePlayer, requireUser } from "@/server/session";
 import { resetDb } from "./setup-db";
 
 const password = "correct horse battery";
@@ -43,6 +44,14 @@ async function rejection(p: Promise<unknown>) {
   );
   expect(err).toBeInstanceOf(GameError);
   return (err as GameError).message;
+}
+
+async function redirectTo(p: Promise<unknown>) {
+  const err = await p.then(
+    () => undefined,
+    (e: unknown) => e,
+  );
+  return String((err as { digest?: string })?.digest).split(";")[2];
 }
 
 beforeEach(async () => {
@@ -136,5 +145,27 @@ describe("auth", () => {
     for (let i = 0; i < 5; i++) expect((await attempt()).status).toBe(401);
     expect((await attempt()).status).toBe(429);
     expect((await attempt("198.51.100.1")).status).toBe(401);
+  });
+
+  it("requirePlayer redirects unless there is a live hacker in a running season", async () => {
+    const now = new Date("2026-01-10T12:00:00Z");
+    expect(await redirectTo(requirePlayer(new Headers(), now))).toBe("/");
+    const id = await signUp("neo@example.com");
+    await verify(id);
+    const headers = await sessionHeaders("neo@example.com");
+    expect(await redirectTo(requirePlayer(headers, now))).toBe("/create");
+    const [s] = await db
+      .insert(season)
+      .values({ name: "S1", startsAt: new Date("2026-01-01T00:00:00Z"), endsAt: new Date("2026-02-01T00:00:00Z"), status: "active" })
+      .returning();
+    expect(await redirectTo(requirePlayer(headers, now))).toBe("/create");
+    const c = await createCharacter(db, id, { name: "Neo", cityName: "Shanghai" }, now);
+    const p = await requirePlayer(headers, now);
+    expect([p.userId, p.me.id, p.season.id]).toEqual([id, c.id, s.id]);
+    expect(await redirectTo(requirePlayer(headers, s.endsAt))).toBe("/create");
+    await db.update(character).set({ status: "dead" }).where(eq(character.id, c.id));
+    expect(await redirectTo(requirePlayer(headers, now))).toBe("/create");
+    await db.update(user).set({ banned: true }).where(eq(user.id, id));
+    expect(await redirectTo(requirePlayer(headers, now))).toBe("/");
   });
 });

@@ -7,7 +7,7 @@ Next.js 16 (App Router, Cache Components), Better Auth, Drizzle ORM on Postgres,
 ## Local setup
 
 ```sh
-docker compose -f ../docker-compose.yml up -d   # Postgres on :54329
+docker compose up -d                            # Postgres on :54329 (web/docker-compose.yml)
 cp .env.example .env                            # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
 pnpm install
 pnpm db:migrate && pnpm db:seed
@@ -37,7 +37,7 @@ Open `/admin` and start a season; players can create hackers once one is active.
 ## Tests
 
 - `pnpm test` runs Vitest against the real Postgres in Docker (`chw4k_test`).
-- `pnpm e2e` runs the Playwright two-player fight in Chrome. It recreates a dedicated `chw4k_e2e` database, migrates and seeds it, and starts `next dev` on port 3200. It never touches `chw4k`.
+- `pnpm e2e` runs the Playwright two-player fight in Chrome. It uses the installed Google Chrome (Playwright channel `chrome`), so install Chrome first; `pnpm exec playwright install` is not enough. It recreates a dedicated `chw4k_e2e` database, migrates and seeds it, and starts `next dev` on port 3200. It never touches `chw4k`.
 
 ## Deploy to Vercel
 

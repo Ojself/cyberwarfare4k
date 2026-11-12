@@ -6,9 +6,8 @@ import { Panel } from "@/components/ui/Panel";
 import { type Column, Table } from "@/components/ui/Table";
 import { db } from "@/db/client";
 import { config } from "@/game/config";
-import { getMyCharacter } from "@/server/game/characters";
 import { listCrimes } from "@/server/game/crimes";
-import { requireUser } from "@/server/session";
+import { requirePlayer } from "@/server/session";
 import styles from "../screens.module.css";
 
 type Crime = Awaited<ReturnType<typeof listCrimes>>[number];
@@ -41,9 +40,8 @@ const columns: Column<Crime>[] = [
 ];
 
 async function Crimes() {
-  const { userId } = await requireUser();
+  const { me } = await requirePlayer();
   const now = new Date();
-  const me = (await getMyCharacter(db, userId, now))!;
   const crimes = await listCrimes(db, me.id, now);
   return (
     <>

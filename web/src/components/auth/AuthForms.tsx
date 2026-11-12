@@ -17,8 +17,13 @@ function useSubmit(run: (fd: FormData) => Promise<Line>) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPending(true);
-    setLine(await run(new FormData(e.currentTarget)));
-    setPending(false);
+    try {
+      setLine(await run(new FormData(e.currentTarget)));
+    } catch {
+      setLine({ ok: false, message: "Connection lost. Try again." });
+    } finally {
+      setPending(false);
+    }
   }
   return { line, pending, onSubmit };
 }

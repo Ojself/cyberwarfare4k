@@ -19,10 +19,10 @@ export async function GET(request: Request) {
   }
   const me = await getMyCharacter(db, userId, new Date());
   const season = await getActiveSeason(db);
-  if (!me || !season) return unauthorized();
+  if (!me || me.status !== "alive" || !season) return unauthorized();
 
-  const raw = request.headers.get("last-event-id") ?? new URL(request.url).searchParams.get("after");
-  const n = raw === null ? NaN : Number(raw);
+  const raw = request.headers.get("last-event-id") || new URL(request.url).searchParams.get("after");
+  const n = raw?.trim() ? Number(raw) : NaN;
   const after = Number.isInteger(n) && n >= 0 ? n : null;
 
   return new Response(streamEvents({ characterId: me.id, seasonId: season.id, after, signal: request.signal }), {

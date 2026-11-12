@@ -31,6 +31,9 @@ export function streamEvents(o: Opts): ReadableStream<Uint8Array> {
         const [m] = await db.select({ id: max(event.id) }).from(event).where(eq(event.seasonId, seasonId));
         cursor = m?.id ?? 0;
       }
+      // gives the browser a Last-Event-ID before any event, and proxies a first byte
+      controller.enqueue(enc.encode(`id: ${cursor}\n\n`));
+      await touchPresence(db, characterId, now());
       const started = Date.now();
       let lastPing = started;
       let lastPresence = started;

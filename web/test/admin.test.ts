@@ -7,7 +7,7 @@ vi.mock("next/headers", () => ({ headers: async () => nextHeaders.current }));
 
 import { db } from "@/db/client";
 import { copy } from "@/game/copy";
-import { character, season, signupFingerprint, user } from "@/db/schema";
+import { character, event, season, signupFingerprint, user } from "@/db/schema";
 import { auth } from "@/server/auth";
 import { altFlags, banUser, endSeason, searchUsers, startSeason, unbanUser } from "@/server/admin";
 import { doPetty } from "@/server/game/petty";
@@ -79,7 +79,11 @@ describe("admin", () => {
     await mkSeason();
     await mkChar("neo");
     await endSeason(a.headers);
-    expect((await db.select().from(season))[0].status).toBe("ended");
+    const [s] = await db.select().from(season);
+    expect(s.status).toBe("ended");
+    expect(await db.select().from(event).where(eq(event.type, "season"))).toMatchObject([
+      { seasonId: s.id, characterId: null, payload: { status: "ended" } },
+    ]);
     const r = await doPetty("neo");
     expect(r).toEqual({ ok: false, message: copy.seasonOver });
   });
@@ -137,6 +141,18 @@ describe("admin", () => {
       ["trinity", "trinity@example.com", null],
       ["neo", "neo@example.com", "neo"],
     ]);
+  });
+
+  it("alt flags ignore empty ips", async () => {
+    const a = await mkUser("admin@example.com", "admin");
+    await mkSeason();
+    await mkChar("neo");
+    await mkChar("trinity");
+    await db.insert(signupFingerprint).values([
+      { userId: "neo", ip: "", userAgent: "ua" },
+      { userId: "trinity", ip: "", userAgent: "ua" },
+    ]);
+    expect(await altFlags(db, a.headers)).toEqual([]);
   });
 
   it("user search by email or character name returns explicit columns", async () => {

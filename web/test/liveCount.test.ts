@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { bumpLive, shownCount, syncLive } from "@/components/shell/liveCount";
 import { createEventBus, type SourceLike } from "@/lib/eventBus";
 
@@ -28,8 +28,9 @@ describe("event bus", () => {
       return { addEventListener: (t, cb) => listeners.set(t, cb), close: () => void closed++ };
     };
     const bus = createEventBus(open, ["message", "self"], ["self"]);
-    const emit = (t: string, p: unknown) => listeners.get(t)!({ data: JSON.stringify(p) } as MessageEvent<string>);
-    return { bus, emit, counts: () => ({ opened, closed }) };
+    const raw = (t: string, data: string) => listeners.get(t)!({ data } as MessageEvent<string>);
+    const emit = (t: string, p: unknown) => raw(t, JSON.stringify(p));
+    return { bus, emit, raw, counts: () => ({ opened, closed }) };
   }
 
   it("shares one source, closes with the last subscriber", () => {
@@ -57,5 +58,23 @@ describe("event bus", () => {
     expect(refreshes).toBe(0);
     emit("self", {});
     expect(refreshes).toBe(1);
+  });
+
+  it("a throwing handler or bad payload doesn't block other subscribers or the refresh", () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { bus, emit, raw } = setup();
+    const got: unknown[] = [];
+    let refreshes = 0;
+    const refresh = () => void refreshes++;
+    bus.subscribe({ current: { self: () => { throw new Error("boom"); } } }, refresh);
+    bus.subscribe({ current: { self: (p) => got.push(p) } }, refresh);
+    emit("self", { n: 1 });
+    expect(got).toEqual([{ n: 1 }]);
+    expect(refreshes).toBe(1);
+    raw("self", "{not json");
+    expect(got).toEqual([{ n: 1 }]);
+    expect(refreshes).toBe(2);
+    expect(err).toHaveBeenCalledTimes(2);
+    err.mockRestore();
   });
 });

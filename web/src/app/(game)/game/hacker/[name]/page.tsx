@@ -9,9 +9,8 @@ import { Panel } from "@/components/ui/Panel";
 import { db } from "@/db/client";
 import { type AttackBlock, attackBlock } from "@/game/battle";
 import { config } from "@/game/config";
-import { getMyCharacter } from "@/server/game/characters";
 import { attackTarget, publicProfile } from "@/server/game/queries";
-import { requireUser } from "@/server/session";
+import { requirePlayer } from "@/server/session";
 import styles from "../../screens.module.css";
 
 function Reason({ block, name, city }: { block: AttackBlock; name: string; city: string }) {
@@ -39,10 +38,10 @@ function Reason({ block, name, city }: { block: AttackBlock; name: string; city:
 
 async function Profile({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
-  const { userId } = await requireUser();
+  const { me } = await requirePlayer();
   const now = new Date();
-  const [me, p, target] = await Promise.all([getMyCharacter(db, userId, now), publicProfile(db, name, now), attackTarget(db, name, now)]);
-  if (!me || !p || !target) notFound();
+  const [p, target] = await Promise.all([publicProfile(db, name, now), attackTarget(db, name, now)]);
+  if (!p || !target) notFound();
 
   const isMe = target.id === me.id;
   const block = attackBlock({ ...target, sameCity: target.cityName === me.cityName }, me, now);

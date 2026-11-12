@@ -4,18 +4,15 @@ import { ConfirmAction } from "@/components/game/ConfirmAction";
 import { PlayAction } from "@/components/game/PlayAction";
 import { Meter } from "@/components/ui/Meter";
 import { Panel } from "@/components/ui/Panel";
-import { db } from "@/db/client";
 import { config } from "@/game/config";
 import { supportQuote } from "@/game/support";
-import { getMyCharacter } from "@/server/game/characters";
-import { requireUser } from "@/server/session";
+import { requirePlayer } from "@/server/session";
 import styles from "../screens.module.css";
 
 const btc = (n: number) => `₿ ${n.toLocaleString("en-US")}`;
 
 async function Service() {
-  const { userId } = await requireUser();
-  const me = (await getMyCharacter(db, userId, new Date()))!;
+  const { me } = await requirePlayer();
   const q = supportQuote(me);
   const full = me.firewall >= me.maxFirewall;
   const guardsMaxed = me.bodyguards.length >= config.BODYGUARD_MAX;

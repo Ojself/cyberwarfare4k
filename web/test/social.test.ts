@@ -96,6 +96,15 @@ describe("presence", () => {
     expect(await online()).toHaveLength(1);
     expect((await load(neo.id)).lastSeenAt).toEqual(at(config.ONLINE_WINDOW_MS + 2000));
   });
+
+  it("dead hackers never come online", async () => {
+    await mkSeason();
+    const neo = await mkChar("Neo");
+    await db.update(character).set({ status: "dead" }).where(eq(character.id, neo.id));
+    await touchPresence(db, neo.id, at(config.ONLINE_WINDOW_MS + 1000));
+    expect(await db.select().from(event).where(eq(event.type, "online"))).toHaveLength(0);
+    expect((await load(neo.id)).lastSeenAt).toEqual(NOW);
+  });
 });
 
 describe("locals", () => {

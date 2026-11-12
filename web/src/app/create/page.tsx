@@ -14,8 +14,9 @@ async function Create() {
   if (!userId) redirect("/");
   const now = new Date();
   const [me, season, cities] = await Promise.all([getMyCharacter(db, userId, now), getActiveSeason(db), listCities(db)]);
-  if (me?.status === "alive") redirect("/game");
-  if (!season) {
+  const running = season && now < season.endsAt;
+  if (me?.status === "alive" && running) redirect("/game");
+  if (!running) {
     return (
       <Panel title="season --status">
         <p>No season is running right now. Check back soon.</p>

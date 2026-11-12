@@ -14,8 +14,22 @@ export function createEventBus(open: () => SourceLike, types: EventType[], refre
   let source: SourceLike | null = null;
 
   function dispatch(t: EventType, raw: string) {
-    const payload = JSON.parse(raw);
-    for (const s of subs) s.handlers.current[t]?.(payload);
+    let payload: unknown;
+    try {
+      payload = JSON.parse(raw);
+    } catch (e) {
+      console.error(e);
+    }
+    // a bad payload or a throwing handler must not starve the others or skip the refresh
+    if (payload !== undefined) {
+      for (const s of subs) {
+        try {
+          s.handlers.current[t]?.(payload);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
     // one refresh per event, whatever the subscriber count
     if (refreshOn.includes(t)) subs.values().next().value?.refresh();
   }

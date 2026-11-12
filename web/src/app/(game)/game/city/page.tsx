@@ -7,16 +7,14 @@ import { type Column, Table } from "@/components/ui/Table";
 import { db } from "@/db/client";
 import { config } from "@/game/config";
 import { toLocalRows } from "@/game/localsState";
-import { getMyCharacter } from "@/server/game/characters";
 import { listCities, locals } from "@/server/game/queries";
-import { requireUser } from "@/server/session";
+import { requirePlayer } from "@/server/session";
 
 type City = Awaited<ReturnType<typeof listCities>>[number];
 
 async function CityScreen() {
-  const { userId } = await requireUser();
+  const { me } = await requirePlayer();
   const now = new Date();
-  const me = (await getMyCharacter(db, userId, now))!;
   const [nearby, cities] = await Promise.all([locals(db, me.id, now), listCities(db)]);
 
   const columns: Column<City>[] = [

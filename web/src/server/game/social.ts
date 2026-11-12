@@ -137,11 +137,11 @@ export async function unreadCounts(db: Db, characterId: string) {
 export async function touchPresence(db: Db, characterId: string, now: Date): Promise<void> {
   await db.transaction(async (tx) => {
     const [c] = await tx
-      .select({ lastSeenAt: character.lastSeenAt, seasonId: character.seasonId, name: character.name })
+      .select({ lastSeenAt: character.lastSeenAt, seasonId: character.seasonId, name: character.name, status: character.status })
       .from(character)
       .where(eq(character.id, characterId))
       .for("no key update");
-    if (!c) return;
+    if (!c || c.status !== "alive") return;
     await tx.update(character).set({ lastSeenAt: now }).where(eq(character.id, characterId));
     if (!isOnline(c.lastSeenAt, now)) {
       await emit(tx, { seasonId: c.seasonId, characterId: null, type: "online", payload: { characterId, name: c.name } });

@@ -89,6 +89,14 @@ describe("characters", () => {
     expect(await getMyCharacter(db, u, NOW)).toBeNull();
   });
 
+  it("season past endsAt -> seasonOver", async () => {
+    const s = await mkSeason();
+    const u = await mkUser("u1");
+    await expect(createCharacter(db, u, { name: "Neo", cityName: "Shanghai" }, s.endsAt)).rejects.toThrow(
+      "The season is over. Wait for the next one.",
+    );
+  });
+
   it("getMyCharacter computes battery lazily", async () => {
     await mkSeason();
     const u = await mkUser("u1");

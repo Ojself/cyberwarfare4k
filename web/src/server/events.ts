@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Tx } from "@/db/client";
 import { character, event, notification } from "@/db/schema";
 
-export type EventType = "notification" | "message" | "attacked" | "death" | "online" | "grace" | "self";
+export type EventType = "notification" | "message" | "attacked" | "death" | "online" | "grace" | "self" | "season";
 
 export async function emit(
   tx: Tx,

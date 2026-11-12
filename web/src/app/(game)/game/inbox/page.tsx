@@ -8,9 +8,8 @@ import { Field, Input, TextArea } from "@/components/ui/Field";
 import { Panel } from "@/components/ui/Panel";
 import { Tabs } from "@/components/ui/Tabs";
 import { db } from "@/db/client";
-import { getMyCharacter } from "@/server/game/characters";
 import { inbox, notifications, unreadCounts } from "@/server/game/social";
-import { requireUser } from "@/server/session";
+import { requirePlayer } from "@/server/session";
 import styles from "./inbox.module.css";
 
 const when = (d: Date) => d.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -23,8 +22,7 @@ const hacker = (name: string) => (
 async function Inbox({ searchParams }: { searchParams: Promise<{ tab?: string; to?: string }> }) {
   const sp = await searchParams;
   const tab = sp.tab === "notifications" ? "notifications" : "messages";
-  const { userId } = await requireUser();
-  const me = (await getMyCharacter(db, userId, new Date()))!;
+  const { me } = await requirePlayer();
   const counts = await unreadCounts(db, me.id);
 
   return (

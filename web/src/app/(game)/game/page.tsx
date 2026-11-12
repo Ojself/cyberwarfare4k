@@ -3,17 +3,15 @@ import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { db } from "@/db/client";
-import { getMyCharacter } from "@/server/game/characters";
 import { locals } from "@/server/game/queries";
-import { requireUser } from "@/server/session";
+import { requirePlayer } from "@/server/session";
 import styles from "./screens.module.css";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 async function Home() {
-  const { userId } = await requireUser();
+  const { me } = await requirePlayer();
   const now = new Date();
-  const me = (await getMyCharacter(db, userId, now))!;
   const nearby = await locals(db, me.id, now);
   const online = nearby.filter((l) => l.online);
 
