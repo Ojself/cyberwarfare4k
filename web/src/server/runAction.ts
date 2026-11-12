@@ -50,13 +50,14 @@ export async function runAction<T>(
       if (!mine) throw new GameError(copy.dead);
 
       const targetIds = opts.targetIds ?? [];
-      // one statement, id order: concurrent actions on overlapping sets lock in the same order
+      // one statement, id order: concurrent actions on overlapping sets lock in the same order.
+      // NO KEY UPDATE, not UPDATE: FK inserts (notification, event, message) take KEY SHARE on the referenced row
       const rows = await tx
         .select()
         .from(character)
         .where(and(inArray(character.id, [...new Set([mine.id, ...targetIds])]), eq(character.seasonId, s.id)))
         .orderBy(character.id)
-        .for("update");
+        .for("no key update");
       const locked = new Map(rows.map((r) => [r.id, materialize(r, now)]));
 
       const me = locked.get(mine.id);

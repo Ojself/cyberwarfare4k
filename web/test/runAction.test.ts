@@ -209,4 +209,25 @@ describe("runAction", () => {
     expect(await load(a.id)).toMatchObject({ firewall: 95, battery: 95 });
     expect(await load(b.id)).toMatchObject({ firewall: 95, battery: 95 });
   });
+
+  it("notifying a character mid-action does not deadlock with its action targeting me", async () => {
+    await mkSeason();
+    const [c, a] = [await mkChar("Neo"), await mkChar("Trinity")].sort((x, y) => (x.id < y.id ? -1 : 1));
+    // c has the lower id, so c's action locks c first and then waits on a
+    let locked!: () => void;
+    const aLocked = new Promise<void>((r) => (locked = r));
+    const start = Date.now();
+    const pa = runAction({ userId: a.userId, now: NOW }, async ({ tx, me }) => {
+      locked();
+      await new Promise((r) => setTimeout(r, 50));
+      await notify(tx, c.id, `${me.name} says hi`);
+      return { message: "ok", data: null };
+    });
+    await aLocked;
+    const pc = runAction({ userId: c.userId, targetIds: [a.id], now: NOW }, async () => ({ message: "ok", data: null }));
+    const rs = await Promise.all([pa, pc]);
+    expect(rs.every((r) => r.ok)).toBe(true);
+    expect(Date.now() - start).toBeLessThan(2000);
+    expect(await db.select().from(notification)).toHaveLength(1);
+  });
 });
