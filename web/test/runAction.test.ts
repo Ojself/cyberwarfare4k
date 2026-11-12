@@ -2,35 +2,15 @@ import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { db } from "@/db/client";
-import { character, event, notification, season, user } from "@/db/schema";
+import { character, event, notification, season } from "@/db/schema";
 import { config } from "@/game/config";
 import { copy } from "@/game/copy";
 import { GameError } from "@/server/errors";
 import { emit, notify } from "@/server/events";
-import { createCharacter, killCharacter } from "@/server/game/characters";
+import { killCharacter } from "@/server/game/characters";
 import { runAction, saveCharacter, spendBattery } from "@/server/runAction";
+import { at, load, mkChar, mkSeason, NOW } from "./fixtures";
 import { resetDb } from "./setup-db";
-
-const NOW = new Date("2026-01-10T12:00:00Z");
-const at = (ms: number) => new Date(NOW.getTime() + ms);
-
-async function mkSeason() {
-  const [s] = await db
-    .insert(season)
-    .values({ name: "S1", startsAt: new Date("2026-01-01T00:00:00Z"), endsAt: at(86_400_000), status: "active" })
-    .returning();
-  return s;
-}
-
-async function mkChar(name: string) {
-  await db.insert(user).values({ id: name, name, email: `${name}@example.com` });
-  return createCharacter(db, name, { name, cityName: "Shanghai" }, NOW);
-}
-
-async function load(id: string) {
-  const [c] = await db.select().from(character).where(eq(character.id, id));
-  return c;
-}
 
 beforeEach(resetDb);
 
