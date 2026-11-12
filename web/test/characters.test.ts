@@ -1,13 +1,11 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("@/server/email", () => ({ sendVerificationEmail: vi.fn() }));
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { db } from "@/db/client";
 import { character, event, funeral, season, user } from "@/db/schema";
 import { config } from "@/game/config";
 import { createCharacter, getMyCharacter, killCharacter } from "@/server/game/characters";
-import { GameError } from "@/server/session";
+import { GameError } from "@/server/errors";
 import { resetDb } from "./setup-db";
 
 const NOW = new Date("2026-01-10T12:00:00Z");

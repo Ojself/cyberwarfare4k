@@ -1,9 +1,8 @@
 import { headers } from "next/headers";
 import { auth } from "./auth";
+import { GameError } from "./errors";
 
-export class GameError extends Error {}
-
-export type ActionResult<T> = { ok: true; message: string; data: T } | { ok: false; message: string };
+export { GameError, type ActionResult } from "./errors";
 
 export async function requireUser(hdrs?: Headers): Promise<{ userId: string; role: "user" | "admin" }> {
   const session = await auth.api.getSession({ headers: hdrs ?? (await headers()) });

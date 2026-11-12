@@ -8,7 +8,7 @@ import { bullyTitle, currentHonour } from "@/game/honour";
 import { validateName } from "@/game/names";
 import { xpBoostUntilFor } from "@/game/protection";
 import { RANKS, rankName } from "@/game/ranks";
-import { GameError } from "@/server/session";
+import { GameError } from "@/server/errors";
 import { getActiveSeason } from "./seasons";
 
 export type Character = typeof character.$inferSelect;
