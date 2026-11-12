@@ -19,3 +19,5 @@ web/.env
 web/.next
 web/node_modules
 web/test-results
+.vercel
+.env*
