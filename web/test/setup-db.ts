@@ -12,9 +12,7 @@ const adminUrl = process.env.DATABASE_URL!;
 const migrationsFolder = path.resolve(import.meta.dirname, "../drizzle");
 
 // Reference-data tables preserved across resetDb.
-const SEED_TABLES: string[] = [];
-
-async function seed() {}
+const SEED_TABLES: string[] = ["city", "crime"];
 
 const dbName = new URL(testUrl).pathname.slice(1);
 const admin = postgres(adminUrl, { max: 1 });
@@ -28,6 +26,7 @@ try {
 // Must precede the first import of the db client, which reads this at load.
 process.env.DATABASE_URL = testUrl;
 const { db } = await import("@/db/client");
+const { seed } = await import("@/db/seed");
 
 // The migrator needs a journal, which only exists once a migration has been generated.
 if (existsSync(path.join(migrationsFolder, "meta/_journal.json"))) {
@@ -45,5 +44,5 @@ export async function resetDb() {
     const list = names.map((n) => `"${n}"`).join(", ");
     await db.execute(sql.raw(`truncate ${list} restart identity cascade`));
   }
-  await seed();
+  await seed(db);
 }
