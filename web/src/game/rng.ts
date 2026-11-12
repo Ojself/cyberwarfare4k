@@ -12,3 +12,5 @@ export function seededRng(seed: number): Rng {
 }
 
 export const cryptoRng: Rng = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+
+export const uniform = (rng: Rng, a: number, b: number): number => a + rng() * (b - a);
