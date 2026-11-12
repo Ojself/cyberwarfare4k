@@ -77,9 +77,9 @@ export async function doCrime(
       exp = Math.round(outcome.exp * xpMultiplier(me, now));
       Object.assign(me, applyExp(me, exp));
       me.bitcoins += outcome.bitcoins;
-      const key = crimeSkillKey(c.crimeType);
-      me[key] = Math.min(config.CRIME_SKILL_CAP, me[key] + 1);
     }
+    const key = crimeSkillKey(c.crimeType);
+    me[key] = Math.min(config.CRIME_SKILL_CAP, me[key] + 1);
     await saveCharacter(tx, me);
 
     const availableAt = new Date(now.getTime() + c.difficulty * 1000);

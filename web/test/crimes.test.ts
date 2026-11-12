@@ -142,8 +142,17 @@ describe("crime", () => {
       bitcoins: 16000,
       exp: 7125,
     });
-    await doCrime("Neo", t.id, at(30_000), always);
+    expect((await doCrime("Neo", t.id, at(30_000), always)).ok).toBe(true);
     expect((await load(c.id)).socialEngineering).toBe(200);
+  });
+
+  it("failed crime still grants +1 skill", async () => {
+    await mkSeason();
+    const c = await mkChar("Neo");
+    const t = await trolling();
+    const r = await doCrime("Neo", t.id, NOW, seq(0, 0.99, 0, 0.99, 0, 0.99, 0, 0.99));
+    expect(r).toMatchObject({ ok: true, message: copy.crimeLoss(t.name) });
+    expect(await load(c.id)).toMatchObject({ socialEngineering: 2, bitcoins: 1000, battery: 96 });
   });
 
   it("unknown crime", async () => {
