@@ -9,7 +9,7 @@ import { db } from "@/db/client";
 import { copy } from "@/game/copy";
 import { character, season, signupFingerprint, user } from "@/db/schema";
 import { auth } from "@/server/auth";
-import { altFlags, banUser, endSeason, startSeason, unbanUser } from "@/server/admin";
+import { altFlags, banUser, endSeason, searchUsers, startSeason, unbanUser } from "@/server/admin";
 import { doPetty } from "@/server/game/petty";
 import { GameError, requireUser } from "@/server/session";
 import { mkChar, mkSeason } from "./fixtures";
@@ -50,6 +50,7 @@ describe("admin", () => {
     expect(await rejection(banUser(u.id, "x", u.headers))).toBe(msg);
     expect(await rejection(unbanUser(u.id, u.headers))).toBe(msg);
     expect(await rejection(altFlags(db, u.headers))).toBe(msg);
+    expect(await rejection(searchUsers(db, "neo", u.headers))).toBe(msg);
   });
 
   it("season length validated", async () => {
@@ -136,5 +137,23 @@ describe("admin", () => {
       ["trinity", "trinity@example.com", null],
       ["neo", "neo@example.com", "neo"],
     ]);
+  });
+
+  it("user search by email or character name returns explicit columns", async () => {
+    const a = await mkUser("admin@example.com", "admin");
+    await mkSeason();
+    await mkChar("neo");
+    await mkChar("trinity");
+    await db.update(user).set({ banned: true, banReason: "cheating" }).where(eq(user.id, "trinity"));
+    const byName = await searchUsers(db, "NEO", a.headers);
+    expect(byName).toEqual([
+      { userId: "neo", email: "neo@example.com", banned: false, banReason: null, characterName: "neo" },
+    ]);
+    const byEmail = await searchUsers(db, "trinity@exam", a.headers);
+    expect(byEmail).toEqual([
+      { userId: "trinity", email: "trinity@example.com", banned: true, banReason: "cheating", characterName: "trinity" },
+    ]);
+    expect(await searchUsers(db, "%", a.headers)).toEqual([]);
+    expect(await searchUsers(db, "  ", a.headers)).toEqual([]);
   });
 });

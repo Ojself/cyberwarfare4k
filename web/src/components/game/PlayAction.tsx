@@ -9,7 +9,7 @@ import type { ActionResult } from "@/server/errors";
 import styles from "./PlayAction.module.css";
 
 type Rounds = "crime" | "attack";
-type Played = ActionResult<object>;
+type Played = ActionResult<unknown>;
 type Run = { id: number; result: Played };
 
 let runId = 0;

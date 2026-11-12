@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { attackAction, fraudAction } from "@/app/(game)/actions/money";
 import { PlayAction } from "@/components/game/PlayAction";
+import { ButtonLink } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Countdown } from "@/components/ui/Countdown";
 import { Panel } from "@/components/ui/Panel";
@@ -70,6 +71,11 @@ async function Profile({ params }: { params: Promise<{ name: string }> }) {
           <dd>{p.createdAt.toLocaleDateString("en-GB")}</dd>
         </dl>
       </Panel>
+      {!isMe && p.status !== "dead" && (
+        <ButtonLink href={`/game/inbox?tab=messages&to=${encodeURIComponent(p.name)}`} variant="ghost">
+          Message
+        </ButtonLink>
+      )}
       {!isMe && (
         <Panel title={`engage ${p.name}`}>
           <div className={styles.stack}>

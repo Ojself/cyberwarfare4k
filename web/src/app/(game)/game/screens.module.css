@@ -28,3 +28,7 @@
   color: var(--fg-dim);
   font-size: var(--text-sm);
 }
+
+.plain {
+  list-style: none;
+}

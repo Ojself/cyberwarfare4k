@@ -86,3 +86,40 @@ export async function altFlags(db: Db, hdrs?: Headers): Promise<AltGroup[]> {
   }
   return [...groups.values()];
 }
+
+export type UserHit = {
+  userId: string;
+  email: string;
+  banned: boolean;
+  banReason: string | null;
+  characterName: string | null;
+};
+
+export async function searchUsers(db: Db, query: string, hdrs?: Headers): Promise<UserHit[]> {
+  await requireAdmin(hdrs);
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+  const rows = await db.execute<{
+    user_id: string;
+    email: string;
+    banned: boolean | null;
+    ban_reason: string | null;
+    character_name: string | null;
+  }>(sql`
+    select u.id as user_id, u.email, u.banned, u.ban_reason,
+      (select c.name from character c where c.user_id = u.id order by c.created_at desc limit 1) as character_name
+    from "user" u
+    where lower(u.email) like ${like}
+      or exists (select 1 from character c where c.user_id = u.id and lower(c.name) like ${like})
+    order by u.email
+    limit 20
+  `);
+  return rows.map((r) => ({
+    userId: r.user_id,
+    email: r.email,
+    banned: r.banned ?? false,
+    banReason: r.ban_reason,
+    characterName: r.character_name,
+  }));
+}

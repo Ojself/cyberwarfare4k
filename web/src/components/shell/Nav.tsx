@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { CountBadge } from "@/components/ui/Badge";
+import { useGameEvents } from "@/lib/useGameEvents";
 import styles from "./Nav.module.css";
 
 const ITEMS = [
@@ -15,6 +17,12 @@ const ITEMS = [
 
 export function Nav({ unread }: { unread: number }) {
   const pathname = usePathname();
+  // live increments sit on top of the server count and drop when a refresh brings a new one
+  const [live, setLive] = useState({ base: unread, extra: 0 });
+  if (live.base !== unread) setLive({ base: unread, extra: 0 });
+  const bump = () => setLive((l) => ({ ...l, extra: l.extra + 1 }));
+  useGameEvents({ message: bump, notification: bump });
+  const shown = unread + (live.base === unread ? live.extra : 0);
   return (
     <nav className={styles.nav} aria-label="Main">
       <Link href="/game" className={styles.brand}>
@@ -39,7 +47,7 @@ export function Nav({ unread }: { unread: number }) {
                 </span>
                 {it.href === "/game/inbox" && (
                   <span className={styles.badge}>
-                    <CountBadge count={unread} label="unread" />
+                    <CountBadge count={shown} label="unread" />
                   </span>
                 )}
               </Link>
