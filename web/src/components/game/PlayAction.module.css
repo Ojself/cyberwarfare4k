@@ -1,0 +1,30 @@
+.play {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.log {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.lines {
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+  white-space: pre;
+  cursor: pointer;
+}
+.lines li::before {
+  content: "$ " / "";
+  color: var(--fg-faint);
+}
+
+.hit {
+  color: var(--phosphor);
+}
+.miss {
+  color: var(--danger);
+}

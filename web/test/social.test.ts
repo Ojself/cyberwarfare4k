@@ -4,7 +4,7 @@ import { db } from "@/db/client";
 import { character, city, event, notification } from "@/db/schema";
 import { config } from "@/game/config";
 import { copy } from "@/game/copy";
-import { ladder, listCities, locals, netWorthExpr, publicProfile } from "@/server/game/queries";
+import { attackTarget, ladder, listCities, locals, netWorthExpr, publicProfile } from "@/server/game/queries";
 import { inbox, markRead, sendMessage, touchPresence, unreadCounts } from "@/server/game/social";
 import { notify } from "@/server/events";
 import { at, load, mkChar, mkSeason, NOW } from "./fixtures";
@@ -137,5 +137,18 @@ describe("ladder", () => {
     const rows = await ladder(db, s.id);
     expect(rows.map((r) => [r.name, r.netWorth])).toEqual([["Bbb", 900], ["Aaa", 100]]);
     expect(Object.keys(rows[0])).toEqual(["name", "rankName", "netWorth", "kills", "title"]);
+  });
+});
+
+describe("attackTarget", () => {
+  it("exposes the id and protection state, case-insensitively", async () => {
+    await mkSeason();
+    const g = await mkChar("Graced");
+    const graceUntil = at(60_000);
+    await set(g.id, { graceUntil });
+    expect(await attackTarget(db, "gRaCed", NOW)).toEqual({ id: g.id, alive: true, cityName: "Shanghai", shielded: true, graceUntil });
+    await set(g.id, { status: "dead" });
+    expect((await attackTarget(db, "graced", NOW))!.alive).toBe(false);
+    expect(await attackTarget(db, "nobody", NOW)).toBeNull();
   });
 });

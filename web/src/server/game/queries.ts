@@ -121,3 +121,24 @@ export async function publicProfile(db: Db, name: string, now: Date) {
     rankings: { netWorth: pos.netWorth + 1, kills: pos.kills + 1 },
   };
 }
+
+// what the profile page needs to enable Attack and Fraud; the server re-checks on action
+export async function attackTarget(db: Db, name: string, now: Date) {
+  const season = await getActiveSeason(db);
+  if (!season) return null;
+  const [t] = await db
+    .select({
+      id: character.id,
+      status: character.status,
+      cityName: city.name,
+      shieldUntil: character.shieldUntil,
+      graceUntil: character.graceUntil,
+    })
+    .from(character)
+    .innerJoin(city, eq(city.id, character.cityId))
+    .where(and(eq(character.seasonId, season.id), sql`lower(${character.name}) = lower(${name})`))
+    .orderBy(asc(character.status), desc(character.createdAt))
+    .limit(1);
+  if (!t) return null;
+  return { id: t.id, alive: t.status === "alive", cityName: t.cityName, shielded: isShielded(t, now), graceUntil: t.graceUntil };
+}

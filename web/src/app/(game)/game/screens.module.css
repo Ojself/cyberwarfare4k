@@ -1,0 +1,30 @@
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-4);
+}
+.facts dt {
+  color: var(--fg-dim);
+}
+.facts dt::after {
+  content: ":";
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.sub {
+  display: block;
+  color: var(--fg-dim);
+  font-size: var(--text-sm);
+}
