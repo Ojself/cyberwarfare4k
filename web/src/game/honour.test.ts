@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bullyTitle, currentHonour } from "./honour";
+import { bullyTitle, currentHonour, honourAnchor } from "./honour";
 
 const t0 = new Date("2026-01-01T00:00:00Z");
 const hours = (h: number) => new Date(t0.getTime() + h * 3_600_000);
