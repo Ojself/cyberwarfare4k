@@ -1,0 +1,117 @@
+.feed {
+  border-bottom: 1px dashed var(--line);
+  padding: var(--space-2) var(--gutter);
+  font-size: var(--text-sm);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--fg-dim);
+}
+.title::before {
+  content: "> " / "";
+  color: var(--phosphor);
+}
+
+.toggle {
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  background: none;
+  border: 0;
+  color: var(--phosphor);
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
+
+.list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+  max-height: 40dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--space-2);
+}
+
+.collapsed .list li:not(:first-child) {
+  display: none;
+}
+
+.line {
+  display: flex;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.time {
+  flex: none;
+  color: var(--fg-faint);
+}
+
+.fresh {
+  animation: arrive 900ms var(--ease-out);
+}
+
+.empty {
+  color: var(--fg-faint);
+}
+
+.attacked {
+  color: var(--danger);
+  font-weight: 700;
+}
+.death {
+  color: var(--danger);
+}
+.online {
+  color: var(--info);
+}
+.message {
+  color: var(--warn);
+}
+.notification {
+  color: var(--fg);
+}
+
+@keyframes arrive {
+  from {
+    background: var(--surface-raised);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@media (min-width: 900px) {
+  .feed {
+    padding: var(--space-3) var(--space-5);
+  }
+}
+
+@media (min-width: 1200px) {
+  .feed {
+    border-bottom: 0;
+    border-left: 1px dashed var(--line);
+    padding: var(--space-4) var(--space-5);
+    min-height: 100%;
+  }
+  .toggle {
+    display: none;
+  }
+  .collapsed .list li:not(:first-child) {
+    display: flex;
+  }
+  .list {
+    max-height: none;
+    overflow: visible;
+    margin-top: var(--space-3);
+  }
+}

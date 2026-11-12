@@ -1,0 +1,64 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: var(--text-sm);
+  color: var(--fg-dim);
+}
+.label::after {
+  content: ":" / "";
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--fg-faint);
+}
+
+.error {
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+.control {
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--fg);
+  font-size: 1rem; /* 16px stops iOS zoom on focus */
+}
+.control::placeholder {
+  color: var(--fg-faint);
+}
+.control:hover {
+  border-color: var(--line-strong);
+}
+.control:focus-visible {
+  outline: none;
+  border-color: var(--phosphor);
+  box-shadow: 0 0 0 1px var(--phosphor);
+}
+.control[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+textarea.control {
+  min-height: 6.5rem;
+  resize: vertical;
+}
+
+select.control {
+  appearance: none;
+  padding-right: var(--space-6);
+  background-image: linear-gradient(45deg, transparent 50%, var(--phosphor) 50%),
+    linear-gradient(135deg, var(--phosphor) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}

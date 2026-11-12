@@ -1,0 +1,111 @@
+.nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 30;
+  background: var(--bg);
+  border-top: 1px dashed var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.brand {
+  display: none;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  list-style: none;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--tabbar-h);
+  padding: 0 var(--space-1);
+  color: var(--fg-dim);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  border-top: 2px solid transparent;
+  margin-top: -1px;
+}
+.link:hover {
+  color: var(--fg);
+}
+.slash {
+  color: var(--fg-faint);
+}
+
+.active {
+  color: var(--phosphor);
+  border-top-color: var(--phosphor);
+  font-weight: 700;
+}
+
+.badge {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+}
+
+@media (min-width: 900px) {
+  .nav {
+    position: sticky;
+    inset: 0 auto auto 0;
+    height: 100dvh;
+    border-top: 0;
+    border-right: 1px dashed var(--line);
+    padding: var(--space-4) 0;
+  }
+
+  .brand {
+    display: block;
+    padding: 0 var(--space-5) var(--space-5);
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: 1;
+    color: var(--phosphor);
+    text-decoration: none;
+  }
+  .brand small {
+    display: block;
+    margin-top: var(--space-1);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--fg-faint);
+  }
+
+  .list {
+    display: block;
+  }
+
+  .link {
+    justify-content: flex-start;
+    min-height: var(--tap);
+    padding: 0 var(--space-5);
+    margin: 0;
+    border-top: 0;
+    font-size: var(--text-base);
+  }
+  .link::before {
+    content: "  " / "";
+    white-space: pre;
+  }
+  .active {
+    background: var(--phosphor);
+    color: var(--on-phosphor);
+  }
+  .active::before {
+    content: "> " / "";
+  }
+  .active .slash {
+    color: var(--on-phosphor);
+  }
+
+  .badge {
+    position: static;
+    margin-left: auto;
+  }
+}

@@ -1,0 +1,34 @@
+.meter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.label {
+  color: var(--fg-dim);
+}
+
+.bar {
+  letter-spacing: -0.05em;
+}
+.bar .fill {
+  color: var(--tone);
+}
+.bar .empty {
+  color: var(--line);
+}
+
+.value {
+  color: var(--tone);
+}
+
+.good {
+  --tone: var(--phosphor);
+}
+.low {
+  --tone: var(--warn);
+}
+.critical {
+  --tone: var(--danger);
+}

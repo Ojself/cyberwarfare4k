@@ -1,0 +1,71 @@
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "status"
+    "feed"
+    "main";
+  align-content: start;
+  min-height: 100dvh;
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+}
+
+.status {
+  grid-area: status;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.feed {
+  grid-area: feed;
+}
+/* mobile nav is position:fixed, so the rail takes no grid cell */
+.rail {
+  display: contents;
+}
+
+.main {
+  grid-area: main;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  padding: var(--space-4) var(--gutter) var(--space-6);
+}
+
+@media (min-width: 900px) {
+  .shell {
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "rail status"
+      "rail feed"
+      "rail main";
+    padding-bottom: 0;
+  }
+  .rail {
+    display: block;
+    grid-area: rail;
+  }
+  .main {
+    padding: var(--space-5) var(--space-5) var(--space-6);
+    max-width: 72rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .shell {
+    grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--feed-w);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "rail status status"
+      "rail main feed";
+  }
+}
+
+.boot {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--gutter);
+  color: var(--fg-dim);
+}

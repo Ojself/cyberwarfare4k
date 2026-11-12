@@ -1,0 +1,68 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  min-width: var(--tap);
+  justify-self: start;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--phosphor);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: var(--text-base);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--ease-out),
+    color 120ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.primary {
+  background: var(--phosphor);
+  color: var(--on-phosphor);
+}
+.primary:hover:not(:disabled) {
+  box-shadow: 0 0 0 1px var(--phosphor), 0 2px 12px rgb(57 255 106 / 0.35);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--phosphor);
+}
+.ghost::before {
+  content: "[" / "";
+  color: var(--fg-faint);
+}
+.ghost::after {
+  content: "]" / "";
+  color: var(--fg-faint);
+}
+.ghost:hover:not(:disabled) {
+  background: var(--surface-raised);
+}
+
+.danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.danger:hover:not(:disabled) {
+  background: var(--danger-ground);
+}
+
+.button:disabled {
+  cursor: progress;
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--fg-faint);
+}
+
+.full {
+  width: 100%;
+  justify-self: stretch;
+}

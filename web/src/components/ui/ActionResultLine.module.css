@@ -1,0 +1,32 @@
+.line {
+  display: flex;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+  animation: type-in 280ms var(--ease-out);
+}
+
+.ok {
+  color: var(--phosphor);
+}
+.ok::before {
+  content: ">" / "";
+  flex: none;
+}
+
+.err {
+  color: var(--danger);
+}
+.err::before {
+  content: "ERR" / "error:";
+  flex: none;
+  font-weight: 700;
+}
+
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

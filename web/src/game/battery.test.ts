@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { batteryAnchor, currentBattery } from "./battery";
+import { batteryAnchor, currentBattery, nextBatteryAt } from "./battery";
 
 const t0 = new Date("2026-01-01T00:00:00Z");
 const after = (min: number) => new Date(t0.getTime() + min * 60_000);
@@ -19,5 +19,12 @@ describe("battery", () => {
   });
   it("clock skew", () => {
     expect(currentBattery(50, after(10), t0)).toBe(50);
+  });
+  it("next point lands on the regen grid", () => {
+    expect(nextBatteryAt(50, t0, after(25))).toEqual(after(30));
+  });
+  it("no next point when full", () => {
+    expect(nextBatteryAt(100, t0, after(25))).toBeNull();
+    expect(nextBatteryAt(130, t0, after(1))).toBeNull();
   });
 });
