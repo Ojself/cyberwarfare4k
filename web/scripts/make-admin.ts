@@ -1,6 +1,10 @@
+import { fileURLToPath } from "node:url";
 import { eq } from "drizzle-orm";
-import { db } from "../src/db/client";
-import { user } from "../src/db/schema";
+import { config } from "dotenv";
+
+config({ path: fileURLToPath(new URL("../.env", import.meta.url)), quiet: true });
+const { db } = await import("../src/db/client");
+const { user } = await import("../src/db/schema");
 
 const email = process.argv[2];
 if (!email) {

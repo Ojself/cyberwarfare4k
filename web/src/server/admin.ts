@@ -1,4 +1,5 @@
 import { eq, sql } from "drizzle-orm";
+import { headers } from "next/headers";
 import { db as defaultDb, type Db } from "@/db/client";
 import { season } from "@/db/schema";
 import { auth } from "./auth";
@@ -40,15 +41,17 @@ export async function endSeason(hdrs?: Headers) {
 }
 
 export async function banUser(userId: string, reason: string, hdrs?: Headers) {
-  const me = await requireAdmin(hdrs);
+  const h = hdrs ?? (await headers());
+  const me = await requireAdmin(h);
   if (me.userId === userId) throw new GameError("You can't ban yourself");
   // banUser also deletes the user's sessions
-  await auth.api.banUser({ body: { userId, banReason: reason }, headers: hdrs });
+  await auth.api.banUser({ body: { userId, banReason: reason }, headers: h });
 }
 
 export async function unbanUser(userId: string, hdrs?: Headers) {
-  await requireAdmin(hdrs);
-  await auth.api.unbanUser({ body: { userId }, headers: hdrs });
+  const h = hdrs ?? (await headers());
+  await requireAdmin(h);
+  await auth.api.unbanUser({ body: { userId }, headers: h });
 }
 
 export type AltGroup = {

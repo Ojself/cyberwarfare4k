@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/email", () => ({ sendVerificationEmail: vi.fn() }));
+const nextHeaders = vi.hoisted(() => ({ current: new Headers() }));
+vi.mock("next/headers", () => ({ headers: async () => nextHeaders.current }));
 
 import { db } from "@/db/client";
 import { copy } from "@/game/copy";
@@ -93,6 +95,18 @@ describe("admin", () => {
     await unbanUser(u.id, a.headers);
     const again = await auth.api.signInEmail({ body: { email: "neo@example.com", password }, returnHeaders: true });
     expect(again.response.user.id).toBe(u.id);
+  });
+
+  it("ban and unban work without explicit headers (action path)", async () => {
+    const a = await mkUser("admin@example.com", "admin");
+    const u = await mkUser("neo@example.com");
+    nextHeaders.current = a.headers;
+    await banUser(u.id, "cheating");
+    expect(await rejection(requireUser(u.headers))).toBe("Not logged in");
+    await unbanUser(u.id);
+    const [row] = await db.select().from(user).where(eq(user.id, u.id));
+    expect(row.banned).toBe(false);
+    nextHeaders.current = new Headers();
   });
 
   it("admin cannot ban themselves", async () => {
