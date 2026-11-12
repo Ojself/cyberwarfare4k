@@ -1,5 +1,7 @@
 # [Play CyberhackerWarfare4000](https://chw4k.herokuapp.com/)
 
+> The relaunch lives in [`web/`](./web) (setup, tests and Vercel deploy in [`web/README.md`](./web/README.md)). `client/` and `server/` are the legacy 2019-2021 app, kept for reference only.
+
 CyberHackerWareFare4000 is a free multiplyer hacker role playing game.
 Experience the life of a modern tech-savvy hacker and raise through
 the ranks of the cyber world.

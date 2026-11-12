@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CyberhackerWarfare4000
 
-## Getting Started
+A season-long multiplayer hacker war in the browser. Pull crimes, hack and defraud other players, and climb the ladder; die and you start over from nothing.
 
-First, run the development server:
+Next.js 16 (App Router, Cache Components), Better Auth, Drizzle ORM on Postgres, live events over SSE.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Local setup
+
+```sh
+docker compose -f ../docker-compose.yml up -d   # Postgres on :54329
+cp .env.example .env                            # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
+pnpm install
+pnpm db:migrate && pnpm db:seed
+pnpm dev                                        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without `RESEND_API_KEY`, verification links are printed to the dev server log instead of emailed.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To start playing: sign up, open the verification link, then promote yourself and start a season.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+pnpm make-admin you@example.com   # then reload; /admin is now available
+```
 
-## Learn More
+Open `/admin` and start a season; players can create hackers once one is active.
 
-To learn more about Next.js, take a look at the following resources:
+### Environment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string |
+| `TEST_DATABASE_URL` | Database used by `pnpm test` (created automatically) |
+| `BETTER_AUTH_SECRET` | Session signing secret |
+| `BETTER_AUTH_URL` | Public base URL of the app |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Verification emails (required in production) |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tests
 
-## Deploy on Vercel
+- `pnpm test` runs Vitest against the real Postgres in Docker (`chw4k_test`).
+- `pnpm e2e` runs the Playwright two-player fight in Chrome. It recreates a dedicated `chw4k_e2e` database, migrates and seeds it, and starts `next dev` on port 3200. It never touches `chw4k`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy to Vercel
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Import the repo and set **Root Directory** to `web`.
+2. Add Neon through the Vercel Marketplace integration; it provides `DATABASE_URL`. Use the pooled connection string for the app. Migrations run with postgres-js, so the pooled URL works for them too.
+3. Set `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `BETTER_AUTH_URL` (the production URL), `RESEND_API_KEY` and `EMAIL_FROM`.
+4. The `vercel-build` script is used automatically: `pnpm db:migrate && pnpm db:seed && next build`. Migrations and the idempotent city/crime seed run on every deploy.
+
+`pnpm db:migrate` uses `scripts/migrate.ts` (drizzle-orm migrator, non-zero exit on failure) rather than `drizzle-kit migrate`.
+
+### Deploy checklist
+
+- Confirm Vercel sets `x-forwarded-for` to the real client IP; signup fingerprints and rate limits trust its first entry.
+- Use strong, unique secrets; never reuse the local or e2e ones.
+- Create the first admin against the production database: `DATABASE_URL=<prod url> pnpm make-admin you@example.com`.
+- Open `/admin` and start a season.
