@@ -1,0 +1,85 @@
+import { eq, sql } from "drizzle-orm";
+import { db as defaultDb, type Db } from "@/db/client";
+import { season } from "@/db/schema";
+import { auth } from "./auth";
+import { GameError } from "./errors";
+import { getActiveSeason } from "./game/seasons";
+import { requireAdmin } from "./session";
+
+const DAY = 86_400_000;
+
+export async function startSeason(
+  input: { name: string; endsAt: Date },
+  hdrs?: Headers,
+  now: Date = new Date(),
+) {
+  await requireAdmin(hdrs);
+  const name = input.name.trim();
+  if (name.length < 1 || name.length > 64) throw new GameError("Season name must be 1-64 characters");
+  const span = input.endsAt.getTime() - now.getTime();
+  if (!(span >= 28 * DAY && span <= 84 * DAY)) throw new GameError("A season lasts 4-12 weeks");
+  return defaultDb.transaction(async (tx) => {
+    if (await getActiveSeason(tx as unknown as Db)) throw new GameError("A season is already running");
+    const [s] = await tx
+      .insert(season)
+      .values({ name, startsAt: now, endsAt: input.endsAt, status: "active" })
+      .returning();
+    return s;
+  });
+}
+
+export async function endSeason(hdrs?: Headers) {
+  await requireAdmin(hdrs);
+  const [s] = await defaultDb
+    .update(season)
+    .set({ status: "ended" })
+    .where(eq(season.status, "active"))
+    .returning();
+  if (!s) throw new GameError("No season is running");
+  return s;
+}
+
+export async function banUser(userId: string, reason: string, hdrs?: Headers) {
+  const me = await requireAdmin(hdrs);
+  if (me.userId === userId) throw new GameError("You can't ban yourself");
+  // banUser also deletes the user's sessions
+  await auth.api.banUser({ body: { userId, banReason: reason }, headers: hdrs });
+}
+
+export async function unbanUser(userId: string, hdrs?: Headers) {
+  await requireAdmin(hdrs);
+  await auth.api.unbanUser({ body: { userId }, headers: hdrs });
+}
+
+export type AltGroup = {
+  ip: string;
+  users: Array<{ userId: string; email: string; characterName: string | null; createdAt: Date }>;
+};
+
+export async function altFlags(db: Db, hdrs?: Headers): Promise<AltGroup[]> {
+  await requireAdmin(hdrs);
+  const rows = await db.execute<{
+    ip: string;
+    user_id: string;
+    email: string;
+    character_name: string | null;
+    created_at: Date;
+  }>(sql`
+    select f.ip, u.id as user_id, u.email, u.created_at,
+      (select c.name from character c where c.user_id = u.id order by c.created_at desc limit 1) as character_name
+    from signup_fingerprint f
+    join "user" u on u.id = f.user_id
+    where f.ip in (
+      select ip from signup_fingerprint group by ip having count(distinct user_id) >= 2
+    )
+    group by f.ip, u.id, u.email, u.created_at
+    order by f.ip, u.created_at
+  `);
+  const groups = new Map<string, AltGroup>();
+  for (const r of rows) {
+    const g = groups.get(r.ip) ?? { ip: r.ip, users: [] };
+    g.users.push({ userId: r.user_id, email: r.email, characterName: r.character_name, createdAt: new Date(r.created_at) });
+    groups.set(r.ip, g);
+  }
+  return [...groups.values()];
+}
