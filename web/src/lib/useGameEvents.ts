@@ -3,11 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { EventType } from "@/server/events";
-
-type Handlers = Partial<Record<EventType, (payload: unknown) => void>>;
+import { createEventBus, type Handlers } from "./eventBus";
 
 const TYPES: EventType[] = ["notification", "message", "attacked", "death", "online", "grace", "self"];
 const REFRESH: EventType[] = ["self", "attacked", "death"];
+
+// one stream per tab, shared by every subscriber
+const bus = createEventBus(() => new EventSource("/api/events"), TYPES, REFRESH);
 
 export function useGameEvents(handlers: Handlers = {}) {
   const router = useRouter();
@@ -16,14 +18,5 @@ export function useGameEvents(handlers: Handlers = {}) {
     ref.current = handlers;
   });
 
-  useEffect(() => {
-    const es = new EventSource("/api/events");
-    for (const t of TYPES) {
-      es.addEventListener(t, (ev) => {
-        ref.current[t]?.(JSON.parse((ev as MessageEvent<string>).data));
-        if (REFRESH.includes(t)) router.refresh();
-      });
-    }
-    return () => es.close();
-  }, [router]);
+  useEffect(() => bus.subscribe(ref, () => router.refresh()), [router]);
 }

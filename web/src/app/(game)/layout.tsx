@@ -65,7 +65,7 @@ async function Shell({ children }: { children: ReactNode }) {
         />
       </div>
       <div className={styles.rail}>
-        <Nav unread={unread.messages + unread.notifications} />
+        <Nav unread={unread.messages + unread.notifications} token={now.getTime()} />
       </div>
       <div className={styles.feed}>
         <EventFeed />

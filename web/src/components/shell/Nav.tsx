@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { CountBadge } from "@/components/ui/Badge";
 import { useGameEvents } from "@/lib/useGameEvents";
+import { bumpLive, type Live, shownCount, syncLive } from "./liveCount";
 import styles from "./Nav.module.css";
 
 const ITEMS = [
@@ -15,14 +16,15 @@ const ITEMS = [
   { href: "/game/more", label: "More" },
 ] as const;
 
-export function Nav({ unread }: { unread: number }) {
+export function Nav({ unread, token }: { unread: number; token: number }) {
   const pathname = usePathname();
-  // live increments sit on top of the server count and drop when a refresh brings a new one
-  const [live, setLive] = useState({ base: unread, extra: 0 });
-  if (live.base !== unread) setLive({ base: unread, extra: 0 });
-  const bump = () => setLive((l) => ({ ...l, extra: l.extra + 1 }));
+  // live increments sit on top of the server count until the next server render
+  const [live, setLive] = useState<Live>({ token, extra: 0 });
+  const cur = syncLive(live, token);
+  if (cur !== live) setLive(cur);
+  const bump = () => setLive((l) => bumpLive(syncLive(l, token)));
   useGameEvents({ message: bump, notification: bump });
-  const shown = unread + (live.base === unread ? live.extra : 0);
+  const shown = shownCount(unread, cur);
   return (
     <nav className={styles.nav} aria-label="Main">
       <Link href="/game" className={styles.brand}>
