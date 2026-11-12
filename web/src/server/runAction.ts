@@ -70,7 +70,7 @@ export async function runAction<T>(
       const targets = new Map<string, Locked>();
       for (const id of targetIds) {
         const t = locked.get(id);
-        if (!t) throw new GameError("No such hacker");
+        if (!t) throw new GameError(copy.noSuchHacker);
         targets.set(id, t);
       }
 
