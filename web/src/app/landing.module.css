@@ -1,0 +1,23 @@
+.page {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--gutter);
+}
+
+.page p + p {
+  margin-top: var(--space-2);
+}
+
+.forms {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .forms {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}

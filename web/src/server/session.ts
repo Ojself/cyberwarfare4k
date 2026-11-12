@@ -19,3 +19,12 @@ export async function requireAdmin(hdrs?: Headers) {
   if (me.role !== "admin") throw new GameError("Not authorised");
   return me;
 }
+
+export async function optionalUserId(): Promise<string | null> {
+  try {
+    return (await requireUser()).userId;
+  } catch (e) {
+    if (e instanceof GameError) return null;
+    throw e;
+  }
+}

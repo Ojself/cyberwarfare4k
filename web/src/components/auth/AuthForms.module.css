@@ -1,0 +1,19 @@
+.form {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.fieldset {
+  display: grid;
+  gap: var(--space-3);
+  border: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.sent {
+  color: var(--phosphor);
+  font-weight: 700;
+  margin-bottom: var(--space-2);
+}

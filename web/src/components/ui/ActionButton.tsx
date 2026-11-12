@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useActionState } from "react";
+import { type ReactNode, useActionState, useLayoutEffect, useRef } from "react";
 import type { ActionResult } from "@/server/errors";
 import { ActionResultLine } from "./ActionResultLine";
 import { Button } from "./Button";
@@ -46,9 +46,29 @@ export function ActionForm({
   submit: string;
   variant?: "primary" | "ghost" | "danger";
 }) {
-  const [result, run, pending] = useAction(action);
+  const formRef = useRef<HTMLFormElement>(null);
+  const typed = useRef<[string, string][]>([]);
+  const [result, run, pending] = useActionState<ActionResult<unknown> | null, FormData>((_prev, fd) => {
+    typed.current = [...fd.entries()].filter((e): e is [string, string] => typeof e[1] === "string");
+    return action(fd);
+  }, null);
+
+  // React 19 resets uncontrolled fields after every action; put back what was typed when it failed.
+  // Passwords are left cleared on purpose.
+  useLayoutEffect(() => {
+    const form = formRef.current;
+    if (!form || !result || result.ok) return;
+    for (const [name, value] of typed.current) {
+      const el = form.elements.namedItem(name);
+      if (el instanceof RadioNodeList) continue;
+      if ((el instanceof HTMLInputElement && el.type !== "password" && el.type !== "file") || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) {
+        el.value = value;
+      }
+    }
+  }, [result]);
+
   return (
-    <form action={run} className={styles.form}>
+    <form ref={formRef} action={run} className={styles.form}>
       <fieldset disabled={pending} className={styles.fieldset}>
         {children}
       </fieldset>
